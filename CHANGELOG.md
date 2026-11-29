@@ -19,6 +19,14 @@ Make the bundle work out of the box in Symfony Flex projects.
 * `bin/console atoum` runs the tests in the `test` environment (`APP_ENV=test`), as
   Symfony's `phpunit.xml.dist` does, instead of the console's environment.
 
+## Deprecation
+
+* `DependencyInjection\AtoumExtension` extends
+  `Symfony\Component\DependencyInjection\Extension\Extension` instead of
+  `Symfony\Component\HttpKernel\DependencyInjection\Extension`, deprecated since
+  symfony/http-kernel 8.1 (logged on every request of an application in the `dev`
+  environment).
+
 ## Flex recipe (5.0)
 
 * `.atoum.php` is the project's test configuration: it is no longer added to `.gitignore`.
