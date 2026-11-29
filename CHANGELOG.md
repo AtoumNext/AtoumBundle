@@ -1,4 +1,4 @@
-5.1.0 - unreleased
+5.1.0 - 2026-11-29
 =====
 
 Make the bundle work out of the box in Symfony Flex projects.
