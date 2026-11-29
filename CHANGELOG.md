@@ -1,3 +1,37 @@
+5.1.0 - unreleased
+=====
+
+Make the bundle work out of the box in Symfony Flex projects.
+
+## Bugfix
+
+* `Test::getKernelClass()` (used by `WebTestCase` and `CommandTestCase`) now boots the
+  class named by the `KERNEL_CLASS` environment variable, then `App\Kernel`, before
+  falling back to the `*Kernel.php` lookup in `app/`. It used to find no kernel in a
+  Flex project, or instantiate it without its namespace.
+* `bin/console atoum`: the multi-letter shortcuts `-bf`, `-ncc`, `-mcn`, `-xrf` and
+  `-crf` are removed. Symfony Console reads `-ncc` as `-n -c -c`, so none of them could
+  be used; use `--bootstrap-file`, `--no-code-coverage`, `--max-children-number`,
+  `--xunit-report-file` and `--clover-report-file`.
+* `bin/console atoum` bootstraps the tests with `tests/bootstrap.php` when the project
+  has one (it loads the `.env` files), instead of `vendor/autoload.php` only, which
+  left the tests without `DATABASE_URL` and the other variables of `.env`.
+* `bin/console atoum` runs the tests in the `test` environment (`APP_ENV=test`), as
+  Symfony's `phpunit.xml.dist` does, instead of the console's environment.
+
+## Flex recipe (5.0)
+
+* `.atoum.php` is the project's test configuration: it is no longer added to `.gitignore`.
+* `.atoum.php` bootstraps with `tests/bootstrap.php` when it exists, sets `APP_ENV=test`,
+  and no longer adds `tests/Units` twice.
+* `recipes/README.md`: the private-endpoint instructions are replaced by the manual
+  steps, as Flex cannot read this source layout from a custom endpoint.
+
+## Documentation
+
+* README: installation of the `5.x` line (`atoum-next/atoum-bundle`, Symfony 7.4/8,
+  PHP 8.2+), how the kernel is found, and the removed link to `UPGRADE-3.0.md`.
+
 5.0.1 - 2026-09-02
 =====
 

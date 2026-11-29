@@ -6,9 +6,6 @@
         "config/": "%CONFIG_DIR%/",
         ".atoum.php": ".atoum.php"
     },
-    "gitignore": [
-        "/.atoum.php"
-    ],
     "post-install-output": [
         "<bg=blue;fg=white>              </>",
         "<bg=blue;fg=white> AtoumBundle  </>",
@@ -18,7 +15,7 @@
         "<info>atoum-next/atoum</> (the community-driven continuation of atoum).",
         "",
         "  * Review <comment>.atoum.php</> at the project root and adjust the test directories.",
-        "  * Run your tests with <comment>php bin/console atoum --directory=tests</>.",
+        "  * Run your tests with <comment>vendor/bin/atoum</> or <comment>php bin/console atoum --directory=tests/Units</>.",
         "",
         "Docs: <comment>https://github.com/AtoumNext/AtoumBundle</>"
     ]
