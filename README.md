@@ -5,21 +5,22 @@ AtoumBundle
 
 This bundle provides a (very) simple integration of [atoum](https://github.com/AtoumNext/atoum), the simple, modern and intuitive unit testing framework for PHP, into Symfony.
 
-**Version 3.0+** requires **Symfony 7+** and **PHP 8.1+**.
+**Version 5.0+** requires **Symfony 7.4 or 8.0+** and **PHP 8.2+**, and runs on
+[atoum-next/atoum](https://github.com/AtoumNext/Atoum).
 
 ## Installation
 
 ### With composer
 
-```json
-{
-    "require-dev": {
-        "atoum-next/atoum-bundle": "^3.0"
-    }
-}
+```shell
+composer require --dev atoum-next/atoum-bundle
 ```
 
-**Note:** For Symfony 6 and earlier versions, use `^2.0` instead.
+**Note:** For Symfony 6 and earlier versions, use the former `atoum/atoum-bundle` package (`^2.0`).
+
+The Symfony Flex recipe is not published yet: register the bundle (below) and copy
+[`recipes/atoum-next/atoum-bundle/5.0/.atoum.php`](recipes/atoum-next/atoum-bundle/5.0/.atoum.php)
+to your project root.
 
 ## Command
 
@@ -68,8 +69,14 @@ For Symfony 3 and earlier, use `config_test.yml` instead.
 # Test any directory directly (no configuration needed!)
 $ php bin/console atoum --directory=src/Tests
 $ php bin/console atoum --directory=tests
-$ php bin/console atoum --directory=tests/Unit --directory=tests/Integration
+$ php bin/console atoum --directory=tests/Unit --directory=tests/Integration --no-code-coverage
 ```
+
+The command runs the tests in the `test` environment (`APP_ENV=test`) and, unless
+`--bootstrap-file` says otherwise, bootstraps them with `tests/bootstrap.php` when the
+project has one (it loads the `.env` files), `vendor/autoload.php` otherwise.
+
+You can also run `vendor/bin/atoum`, which reads `.atoum.php` at the project root.
 
 **Legacy bundle-based approach (still supported):**
 
@@ -79,8 +86,6 @@ $ php bin/console atoum FooBundle BarBundle # launch tests of FooBundle and BarB
 $ php bin/console atoum acme_foo # launch tests of bundle where alias is acme_foo
 $ php bin/console atoum # launch tests from configuration
 ```
-
-**🎯 See [UPGRADE-3.0.md](UPGRADE-3.0.md) for complete migration guide and examples.**
 
 ## Simple Usage
 
@@ -113,8 +118,6 @@ You can easily create a kernel environment:
 
 ```php
 <?php
-
-require __DIR__ . '/../../../../../../../app/autoload.php';
 
 use atoum\AtoumBundle\Test\Units;
 
@@ -163,10 +166,14 @@ class FoobarCommand extends AtoumBundle\CommandTestCase
 }
 ```
 
-### Known issues
+### Which kernel is booted
 
-- The path of the AppKernel cannot be found, override the method ```getKernelDirectory```
-and add the path to your ```app``` directory.
+`WebTestCase` and `CommandTestCase` boot, in this order:
+
+1. the class named by the `KERNEL_CLASS` environment variable (Symfony Flex projects define it in `.env.test`);
+2. `App\Kernel`;
+3. the `*Kernel.php` file found in the `app/` directory (Symfony 3 layout): override
+   ```getKernelDirectory``` to point elsewhere, or ```createKernel``` to build the kernel yourself.
 
 ## Test a controller
 

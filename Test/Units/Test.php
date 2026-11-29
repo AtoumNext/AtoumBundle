@@ -102,9 +102,13 @@ abstract class Test extends atoum\test
     }
 
     /**
-     * Attempts to guess the kernel location.
+     * Returns the kernel class to boot, in this order:
      *
-     * When the Kernel is located, the file is required.
+     *  1. the KERNEL_CLASS environment variable, as Symfony's KernelTestCase does
+     *     (Symfony Flex projects define it in .env.test);
+     *  2. App\Kernel, the kernel of every Symfony Flex project;
+     *  3. a "*Kernel.php" file found in getKernelDirectory() (Symfony 3 layout),
+     *     which is then required.
      *
      * @return string The Kernel class name
      *
@@ -112,13 +116,26 @@ abstract class Test extends atoum\test
      */
     protected function getKernelClass()
     {
+        $class = $_SERVER['KERNEL_CLASS'] ?? $_ENV['KERNEL_CLASS'] ?? getenv('KERNEL_CLASS');
+        if (is_string($class) && '' !== $class) {
+            if (!class_exists($class)) {
+                throw new \RuntimeException(sprintf('Class "%s" doesn\'t exist or cannot be autoloaded. Check that the KERNEL_CLASS value matches the fully-qualified class name of your Kernel or override the %s::createKernel() method.', $class, static::class));
+            }
+
+            return $class;
+        }
+
+        if (class_exists('App\Kernel')) {
+            return 'App\Kernel';
+        }
+
         $dir = $this->getKernelDirectory();
 
         $finder = new Finder();
         $finder->name('*Kernel.php')->depth(0)->in($dir);
         $results = iterator_to_array($finder);
         if (!count($results)) {
-            throw new \RuntimeException(sprintf('Impossible to find a Kernel file, override the %1$s::getKernelDirectory() method or %1$s::createKernel() method.', get_class($this)));
+            throw new \RuntimeException(sprintf('Impossible to find a Kernel file, set the KERNEL_CLASS environment variable or override the %1$s::getKernelDirectory() method or %1$s::createKernel() method.', get_class($this)));
         }
 
         $file = current($results);

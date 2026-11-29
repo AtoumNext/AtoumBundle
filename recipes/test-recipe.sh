@@ -143,9 +143,10 @@ fi
 # Check .gitignore
 print_status "Checking .gitignore..."
 if grep -q ".atoum.php" .gitignore; then
-    print_success ".atoum.php added to .gitignore"
+    print_error ".atoum.php is git-ignored: it is the project's test configuration and must be committed"
+    ERRORS=$((ERRORS + 1))
 else
-    print_warning ".atoum.php not added to .gitignore (optional)"
+    print_success ".atoum.php is not git-ignored"
 fi
 
 # Check command availability

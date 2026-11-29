@@ -34,8 +34,11 @@ adding `atoum-next/atoum-bundle/5.0/` there (contents identical to this folder).
 `extra.symfony.allow-contrib` is already set to `true` in `composer.json`, so the
 recipe is picked up once merged.
 
-Until it is merged, consumers can opt in with a private endpoint:
+Until it is merged, Flex cannot apply it: a custom `extra.symfony.endpoint` must
+serve an `index.json` and recipes compiled to JSON, not this source layout. Do by
+hand what the recipe does:
 
-```bash
-composer config extra.symfony.endpoint '["https://api.github.com/repos/AtoumNext/AtoumBundle/contents/recipes", "flex://defaults"]' --json
-```
+1. Register the bundle in `config/bundles.php`:
+   `atoum\AtoumBundle\AtoumAtoumBundle::class => ['dev' => true, 'test' => true],`
+2. Copy `5.0/.atoum.php` to the project root and commit it.
+3. Optionally copy `5.0/config/packages/test/atoum.yaml` to `config/packages/test/`.
